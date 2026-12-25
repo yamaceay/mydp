@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Differential privacy in pictures</title>
+<meta name="description" content="An interactive introduction to differential privacy. Each concept has a figure you can change.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='12' cy='16' r='10' fill='%23f47230'/%3E%3Ccircle cx='20' cy='16' r='10' fill='%23257de0' fill-opacity='.85'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+<script type="module" src="js/main.js"></script>
+</head>
+<body>
+<header class="hero">
+  <div class="wrap">
+    <h1>Differential privacy in pictures</h1>
+    <p class="lead">A hospital publishes a noisy count of its patients. <span class="k with">Blue</span> shows the answers it might give with your record in the data, and <span class="k without">orange</span> the answers without it. The more the curves overlap, the less any answer says about you.</p>
+    <div class="controls">
+      <label>Privacy parameter ε <input type="range" id="h-eps" min="0.1" max="2" step="0.1" value="0.5"><output id="h-eps-o"></output></label>
+      <p class="read" id="h-read" aria-live="polite"></p>
+    </div>
+  </div>
+  <figure><div id="hero" class="plot"></div></figure>
+</header>
+
+<nav aria-label="Sections"><div class="scroll">
+  <a href="#why">Why noise</a><a href="#neighbours">Neighbours</a><a href="#coins">Coin flips</a><a href="#epsilon">Epsilon</a><a href="#sensitivity">Sensitivity</a><a href="#laplace">Laplace</a><a href="#belief">Belief</a><a href="#delta">Delta</a><a href="#choices">Choices</a><a href="#composition">Composition</a><a href="#groups">Groups</a><a href="#post">Post-processing</a><a href="#local">Local and central</a><a href="#limits">Limits</a>
+</div></nav>
+
+<main>
+<section id="why">
+  <div class="say">
+    <h2>Two harmless totals can reveal one salary</h2>
+    <p>A company refuses to disclose anyone's salary but will answer questions about totals. Ask for the total of all eight employees, then for the total without Dana. Subtract, and you have Dana's salary.</p>
+    <p>This is a differencing attack. Removing names doesn't stop it, because no names were used. Adding random noise to each total does.</p>
+  </div>
+  <figure>
+    <div class="controls"><label class="check"><input type="checkbox" id="w-noise"> Add noise to each answer</label><button id="w-again">Ask again</button></div>
+    <div id="why-plot" class="plot"></div>
+    <figcaption>Invented salaries. The noise is Laplace noise with ε = 1 per question, for salaries capped at $100K.</figcaption>
+  </figure>
+</section>
+
+<section id="neighbours">
+  <div class="say">
+    <h2>Neighbouring datasets differ by one person</h2>
+    <p>Differential privacy compares two versions of the data: <i class="m">D</i>, which includes a certain person, and <i class="m">D′</i>, which is the same except that this person is gone. Click anyone to remove them.</p>
+    <p>The guarantee has to hold for every such pair, whoever is removed and whatever their data says.</p>
+  </div>
+  <figure>
+    <div class="pair"><div><h3><span class="k with">D</span>, with the person</h3><div id="n-a" class="people"></div><p class="count" id="n-ca"></p></div>
+    <div><h3><span class="k without">D′</span>, without them</h3><div id="n-b" class="people"></div><p class="count" id="n-cb"></p></div></div>
+    <figcaption>Some textbooks swap one person for another instead of removing them. That changes the constants below, so check which version a paper uses.</figcaption>
+  </figure>
+</section>
+
+<section id="coins">
+  <div class="say">
+    <h2>A coin flip gives everyone deniability</h2>
+    <p>Suppose you want to know how many people have cheated on their taxes. Each person flips a biased coin in secret. Heads, they answer truthfully. Tails, they flip a fair coin and say whatever it shows.</p>
+    <p>A “yes” no longer proves anything about the person who said it. You know how often the coins lie, though, so you can correct the overall rate.</p>
+    <p class="formula">true rate ≈ <span class="frac"><span>reported rate − (1 − t)/2</span><span>t</span></span></p>
+    <p class="note">t is the chance that the first coin says “answer truthfully”.</p>
+  </div>
+  <figure>
+    <div class="controls"><label>Chance of a truthful answer <input type="range" id="c-t" min="0.1" max="0.9" step="0.05" value="0.5"><output id="c-t-o"></output></label><button id="c-again">Flip again</button></div>
+    <div class="pair"><div><h3>What is true</h3><div id="c-truth" class="plot"></div></div><div><h3>What people say</h3><div id="c-said" class="plot"></div></div></div>
+    <p class="legend"><span class="k with">Yes</span><span class="k no">No</span></p>
+    <div id="c-bars"></div>
+    <h3>Chance of saying “yes”</h3>
+    <div id="c-ratio"></div>
+    <p class="read" id="c-read" aria-live="polite"></p>
+  </figure>
+</section>
+
+<section id="epsilon">
+  <div class="say">
+    <h2>Epsilon caps how far apart the two worlds can be</h2>
+    <p>Pick any answer on the horizontal axis and compare the height of the two curves there. Their ratio says how strongly that answer points to one world over the other. The logarithm of the ratio is the privacy loss, drawn in the lower chart.</p>
+    <p class="formula">Pr[<i class="with">M(D)</i> ∈ S] ≤ e<sup>ε</sup> · Pr[<i class="without">M(D′)</i> ∈ S]</p>
+    <p class="note">M is the randomised algorithm and S is any set of answers. If the inequality holds for all neighbours in both directions, M is ε-differentially private.</p>
+    <p>With Laplace noise the loss runs up to exactly ε and stays there, however extreme the answer.</p>
+  </div>
+  <figure>
+    <div class="controls"><label>ε <input type="range" id="e-eps" min="0.1" max="3" step="0.1" value="1"><output id="e-eps-o"></output></label><label>Released answer <input type="range" id="e-x" min="94" max="105" step="0.1" value="101.5"><output id="e-x-o"></output></label></div>
+    <div id="e-dens" class="plot"></div>
+    <p class="legend"><span class="k with">With you (true count 100)</span><span class="k without">Without you (99)</span></p>
+    <div id="e-loss" class="plot"></div>
+    <p class="read" id="e-read" aria-live="polite"></p>
+  </figure>
+</section>
+
+<section id="sensitivity">
+  <div class="say">
+    <h2>Sensitivity is the most one person can move an answer</h2>
+    <p>Each bar shows how much the answer changes if that person leaves. The noise has to hide the largest change possible in any dataset, which is the dashed line.</p>
+    <p class="formula">Δf = max |f(<i class="with">D</i>) − f(<i class="without">D′</i>)|</p>
+    <p>One very high income would make the sensitivity of a sum enormous. The usual fix is clipping: treat every value above a limit C as C. A low limit needs less noise but distorts the sum more.</p>
+    <p>Try the maximum too. Most people have no effect on it here, yet its sensitivity is still C, because in another dataset one person could account for all of it.</p>
+  </div>
+  <figure>
+    <div class="controls"><fieldset><legend>Question</legend><label><input type="radio" name="s-q" value="count"> Count</label><label><input type="radio" name="s-q" value="sum" checked> Sum</label><label><input type="radio" name="s-q" value="max"> Maximum</label></fieldset>
+    <label>Clip incomes at C <input type="range" id="s-c" min="20" max="300" step="10" value="120"><output id="s-c-o"></output></label></div>
+    <div id="s-plot" class="plot"></div>
+    <p class="read" id="s-read" aria-live="polite"></p>
+  </figure>
+</section>
+
+<section id="laplace">
+  <div class="say">
+    <h2>The Laplace mechanism adds noise of width Δ/ε</h2>
+    <p>Compute the true answer, draw one number from a Laplace distribution and add it. The scale of that distribution is the sensitivity divided by ε.</p>
+    <p class="formula">M(D) = f(D) + Lap(Δf / ε)</p>
+    <p>Draw a few hundred answers and watch the bars settle onto the curve. Then move a slider: the same draws stretch or shrink with the scale.</p>
+  </div>
+  <figure>
+    <div class="controls"><label>ε <input type="range" id="l-eps" min="0.2" max="2" step="0.1" value="0.5"><output id="l-eps-o"></output></label><label>Sensitivity Δ <input type="range" id="l-d" min="1" max="5" step="1" value="1"><output id="l-d-o"></output></label><button id="l-1">Draw 1</button><button id="l-200">Draw 200</button><button id="l-0">Clear</button></div>
+    <div id="l-plot" class="plot"></div>
+    <p class="legend"><span class="k noisy">Released answers</span><span class="k ink">Laplace density</span></p>
+    <p class="read" id="l-read" aria-live="polite"></p>
+  </figure>
+</section>
+
+<section id="belief">
+  <div class="say">
+    <h2>Epsilon limits how much anyone can learn about you</h2>
+    <p>An observer starts with a guess, such as a 50% chance that you are in the data. After seeing the output they update it. The shaded band contains every belief they could end up with.</p>
+    <p class="formula">posterior odds ≤ e<sup>ε</sup> · prior odds</p>
+    <p>The bound holds whatever else the observer knows. They may have every other record in the dataset, and the band stays the same.</p>
+  </div>
+  <figure>
+    <div class="controls"><label>ε <input type="range" id="b-eps" min="0" max="5" step="0.1" value="1"><output id="b-eps-o"></output></label><label>Belief before <input type="range" id="b-p" min="0.01" max="0.99" step="0.01" value="0.5"><output id="b-p-o"></output></label></div>
+    <div id="b-plot" class="plot"></div>
+    <p class="read" id="b-read" aria-live="polite"></p>
+  </figure>
+</section>
+
+<section id="delta">
+  <div class="say">
+    <h2>Delta measures how much sticks out over the limit</h2>
+    <p>Raise the orange curve by a factor of e<sup>ε</sup> and you get a ceiling, the dashed line. Under pure ε-privacy the blue curve never rises above it. Gaussian noise breaks this rule in the tail, and the red area is by how much. That area is δ.</p>
+    <p class="formula">Pr[<i class="with">M(D)</i> ∈ S] ≤ e<sup>ε</sup> · Pr[<i class="without">M(D′)</i> ∈ S] + δ</p>
+    <p>In practice δ is set far below one over the number of people, often 10<sup>−5</sup> or less. An algorithm that published one random person's full record would satisfy δ = 1/n, so anything near that size is too weak.</p>
+    <p>Gaussian noise is popular all the same. Its tails are thinner than Laplace tails, and it needs less noise when one person affects many numbers at once.</p>
+  </div>
+  <figure>
+    <div class="controls"><label>ε <input type="range" id="d-eps" min="0.1" max="3" step="0.1" value="1"><output id="d-eps-o"></output></label><label>Noise σ <input type="range" id="d-s" min="0.5" max="5" step="0.1" value="1.2"><output id="d-s-o"></output></label></div>
+    <div id="d-plot" class="plot"></div>
+    <p class="legend"><span class="k with">With you</span><span class="k without">Without you</span><span class="k dash">Ceiling, e<sup>ε</sup> × orange</span><span class="k breach">Excess, δ</span></p>
+    <p class="read" id="d-read" aria-live="polite"></p>
+    <figcaption>Sensitivity is 1. δ is computed exactly, using the formula of Balle and Wang (2018).</figcaption>
+  </figure>
+</section>
+
+<section id="choices">
+  <div class="say">
+    <h2>For choices, randomise the winner</h2>
+    <p>Noise makes no sense when the answer is a name. The exponential mechanism gives every option a score and picks at random, with better scores exponentially more likely to win.</p>
+    <p class="formula">Pr[choose r] ∝ exp( ε · score(r) / 2Δ )</p>
+    <p>At a small ε the choice is close to a lottery. At a large one the favourite almost always wins. Two options with similar scores stay hard to separate, which is a fair price: either would have been a good answer.</p>
+  </div>
+  <figure>
+    <div class="controls"><label>ε <input type="range" id="x-eps" min="0" max="2" step="0.05" value="0.3"><output id="x-eps-o"></output></label></div>
+    <div id="x-plot"></div>
+    <figcaption>Forty-five people each vote for one lunch place. One vote changes one score by 1, so Δ&nbsp;=&nbsp;1.</figcaption>
+  </figure>
+</section>
+
+<section id="composition">
+  <div class="say">
+    <h2>Every answer spends some of the privacy budget</h2>
+    <p>Ask four questions about the same people and their epsilons add up. If each question concerns a separate group, such as four different cities, one person appears in only one answer, and the total is the largest single epsilon.</p>
+    <p>Adding is the pessimistic calculation. If you accept a small δ, the total after k questions grows roughly with √k at first. This is advanced composition.</p>
+    <p class="formula">ε<sub>total</sub> = ε√(2k ln(1/δ)) + kε(e<sup>ε</sup> − 1)</p>
+    <p class="note">For a handful of questions, plain adding gives the smaller number. Use whichever is lower.</p>
+  </div>
+  <figure>
+    <div class="controls"><fieldset><legend>Four questions about</legend><label><input type="radio" name="k-m" value="same" checked> The same people</label><label><input type="radio" name="k-m" value="apart"> Separate groups</label></fieldset></div>
+    <div id="k-budget" class="plot"></div>
+    <div class="controls gap"><label>ε per question <input type="range" id="k-eps" min="0.01" max="0.5" step="0.01" value="0.1"><output id="k-eps-o"></output></label></div>
+    <div id="k-plot" class="plot"></div>
+    <p class="legend"><span class="k with">Adding up</span><span class="k noisy">Advanced composition, δ = 10<sup>−5</sup></span></p>
+    <p class="read" id="k-read" aria-live="polite"></p>
+  </figure>
+</section>
+
+<section id="groups">
+  <div class="say">
+    <h2>A family of four gets a guarantee four times weaker</h2>
+    <p>Epsilon protects one person at a time. When k people leave together, the true count shifts by k while the noise stays the same, so the two curves drift apart.</p>
+    <p class="formula">group of k: ε becomes k · ε</p>
+    <p>The same thing happens when one person contributes k rows. Decide early whether you are protecting rows or people.</p>
+  </div>
+  <figure>
+    <div class="controls"><label>People leaving, k <input type="range" id="g-k" min="1" max="12" step="1" value="4"><output id="g-k-o"></output></label></div>
+    <div id="g-plot" class="plot"></div>
+    <p class="legend"><span class="k with">With the group</span><span class="k without">Without the group</span></p>
+    <p class="read" id="g-read" aria-live="polite"></p>
+  </figure>
+</section>
+
+<section id="post">
+  <div class="say">
+    <h2>Tidying the output costs no privacy</h2>
+    <p>Noisy counts look odd. They have decimals, and some fall below zero. You can round and clamp them as much as you like, because nothing computed from a private output alone can weaken the guarantee.</p>
+    <p>This is the post-processing property. It breaks as soon as you look at the original data again, for example to choose which counts to correct.</p>
+    <p class="note">Clamping has a side effect. It only ever moves a count up, so small counts come out too high on average.</p>
+  </div>
+  <figure>
+    <div class="controls"><label class="check"><input type="checkbox" id="p-round"> Round</label><label class="check"><input type="checkbox" id="p-clamp"> Clamp at zero</label><button id="p-again">New noise</button></div>
+    <div id="p-plot" class="plot"></div>
+    <p class="legend"><span class="k no">True count</span><span class="k noisy">Released count</span></p>
+    <p class="read" id="p-read" aria-live="polite"></p>
+  </figure>
+</section>
+
+<section id="local">
+  <div class="say">
+    <h2>Trusting a curator buys a lot of accuracy</h2>
+    <p>In the central model a curator holds the real data and adds noise once, to the result. In the local model each person adds noise before sending anything, as in the coin flip above, so nobody has to be trusted.</p>
+    <p>The price is accuracy. Local error shrinks with √n and central error with n, so the gap widens as more people join.</p>
+  </div>
+  <figure>
+    <div class="flows">
+      <div><h3><span class="k with">Central</span></h3><ol><li>People</li><li>Curator sees raw data</li><li class="noise">Noise added once</li><li>Result</li></ol></div>
+      <div><h3><span class="k without">Local</span></h3><ol><li>People</li><li class="noise">Noise added by each person</li><li>Collector sees noisy data</li><li>Result</li></ol></div>
+    </div>
+    <div class="controls gap"><label>ε <input type="range" id="t-eps" min="0.1" max="4" step="0.1" value="1"><output id="t-eps-o"></output></label></div>
+    <div id="t-plot" class="plot"></div>
+    <p class="legend"><span class="k with">Central (Laplace)</span><span class="k without">Local (randomised response)</span></p>
+    <p class="read" id="t-read" aria-live="polite"></p>
+    <figcaption>Error from privacy noise when estimating the share of people who say yes. Both axes are logarithmic.</figcaption>
+  </figure>
+</section>
+
+<section id="limits" class="wide">
+  <h2>What the guarantee leaves out</h2>
+  <dl>
+    <div><dt>Conclusions about everyone</dt><dd>A study finds that smoking causes cancer. If people know you smoke, they now know something about your health, and they would have learned it without your record too.</dd></div>
+    <div><dt>A safe value of epsilon</dt><dd>The definition doesn't supply one. The belief chart above is a good way to judge a number: at ε = 1, an even guess can move to 73%. At ε = 5 it can reach 99%.</dd></div>
+    <div><dt>Stolen raw data</dt><dd>Differential privacy covers what is published. The original records still need access control and encryption.</dd></div>
+    <div><dt>Small groups</dt><dd>Noise of ±6 barely affects a count of 10,000 and ruins a count of 5. Statistics about minorities suffer first.</dd></div>
+  </dl>
+  <h2>Further reading</h2>
+  <ul>
+    <li><a href="https://www.cis.upenn.edu/~aaroth/Papers/privacybook.pdf">The Algorithmic Foundations of Differential Privacy</a>, Cynthia Dwork and Aaron Roth. The standard textbook, with proofs of nearly everything here.</li>
+    <li><a href="https://arxiv.org/abs/1805.06530">Improving the Gaussian Mechanism for Differential Privacy</a>, Borja Balle and Yu-Xiang Wang. Source of the exact δ formula.</li>
+    <li><a href="https://programming-dp.com/">Programming Differential Privacy</a>, Joseph Near and Chiké Abuah. A free book with Python code.</li>
+  </ul>
+</section>
+</main>
+<footer><p>The figures run in your browser and send nothing anywhere. Their code is for teaching; use a reviewed library for real data. <a href="https://github.com/yamaceay/mydp">Source</a></p></footer>
+<div id="tip" hidden></div>
+</body>
+</html>
