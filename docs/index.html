@@ -32,6 +32,16 @@
     <h2>Two harmless totals can reveal one salary</h2>
     <p>A company refuses to disclose anyone's salary but will answer questions about totals. Ask for the total of all eight employees, then for the total without Dana. Subtract, and you have Dana's salary.</p>
     <p>This is a differencing attack. Removing names doesn't stop it, because no names were used. Adding random noise to each total does.</p>
+    <details class="proof">
+      <summary>Proof: subtracting hides nothing without noise</summary>
+      <p class="claim">With exact totals the difference is Dana's salary x. With independent Laplace noise of scale b on each total, the difference is x plus an error with standard deviation 2b.</p>
+      <ol>
+        <li>The two totals share every term except Dana's, so all the others cancel: <span class="eq">(x + rest) − rest = x</span></li>
+        <li>With noise N₁ and N₂ the difference becomes <span class="eq">x + N₁ − N₂</span></li>
+        <li>A Laplace variable of scale b has variance 2b². Variances of independent variables add, so N₁ − N₂ has variance 4b² and standard deviation 2b.</li>
+      </ol>
+      <p class="see">Here b is $100K, so the typical error is $200K, more than twice Dana's salary.</p>
+    </details>
   </div>
   <figure>
     <div class="controls"><label class="check"><input type="checkbox" id="w-noise"> Add noise to each answer</label><button id="w-again">Ask again</button></div>
@@ -45,6 +55,16 @@
     <h2>Neighbouring datasets differ by one person</h2>
     <p>Differential privacy compares two versions of the data: <i class="m">D</i>, which includes a certain person, and <i class="m">D′</i>, which is the same except that this person is gone. Click anyone to remove them.</p>
     <p>The guarantee has to hold for every such pair, whoever is removed and whatever their data says.</p>
+    <details class="proof">
+      <summary>Proof: swapping costs at most twice as much</summary>
+      <p class="claim">If an algorithm is ε-differentially private for adding or removing a person, it is 2ε-differentially private for swapping one person for another.</p>
+      <ol>
+        <li>Let D₁ and D₂ differ by a swap: D₁ contains Ada where D₂ contains Ben. Let D₀ be the data with neither.</li>
+        <li>D₁ and D₀ are neighbours, and so are D₀ and D₂. Apply the guarantee to each step: <span class="eq">Pr[M(D₁) ∈ S] ≤ e<sup>ε</sup> · Pr[M(D₀) ∈ S]</span><span class="eq">Pr[M(D₀) ∈ S] ≤ e<sup>ε</sup> · Pr[M(D₂) ∈ S]</span></li>
+        <li>Substitute the second line into the first: <span class="eq">Pr[M(D₁) ∈ S] ≤ e<sup>2ε</sup> · Pr[M(D₂) ∈ S]</span></li>
+      </ol>
+      <p class="see">The gap in D′ is D₀. Filling it with somebody new completes the swap.</p>
+    </details>
   </div>
   <figure>
     <div class="pair"><div><h3><span class="k with">D</span>, with the person</h3><div id="n-a" class="people"></div><p class="count" id="n-ca"></p></div>
@@ -60,6 +80,16 @@
     <p>A “yes” no longer proves anything about the person who said it. You know how often the coins lie, though, so you can correct the overall rate.</p>
     <p class="formula">true rate ≈ <span class="frac"><span>reported rate − (1 − t)/2</span><span>t</span></span></p>
     <p class="note">t is the chance that the first coin says “answer truthfully”.</p>
+    <details class="proof">
+      <summary>Proof: the coin flip is private and the correction is unbiased</summary>
+      <p class="claim">Randomised response satisfies ε-differential privacy with ε = ln((1 + t)/(1 − t)), where neighbours differ in one person's true answer. The corrected rate equals the true rate on average.</p>
+      <ol>
+        <li>Someone whose truth is yes says yes with probability t + (1 − t)/2 = (1 + t)/2. Someone whose truth is no says yes only through the second coin, with probability (1 − t)/2.</li>
+        <li>The ratio for hearing “yes” is <span class="eq">((1 + t)/2) / ((1 − t)/2) = (1 + t)/(1 − t)</span>By symmetry the ratio for “no” is the same, the other way up. Its logarithm is ε.</li>
+        <li>If a share π of people are truly yes, the expected reported rate is <span class="eq">π(1 + t)/2 + (1 − π)(1 − t)/2 = πt + (1 − t)/2</span>Subtract (1 − t)/2 and divide by t to get π.</li>
+      </ol>
+      <p class="see">The last two bars are the probabilities in step 1.</p>
+    </details>
   </div>
   <figure>
     <div class="controls"><label>Chance of a truthful answer <input type="range" id="c-t" min="0.1" max="0.9" step="0.05" value="0.5"><output id="c-t-o"></output></label><button id="c-again">Flip again</button></div>
@@ -79,6 +109,16 @@
     <p class="formula">Pr[<i class="with">M(D)</i> ∈ S] ≤ e<sup>ε</sup> · Pr[<i class="without">M(D′)</i> ∈ S]</p>
     <p class="note">M is the randomised algorithm and S is any set of answers. If the inequality holds for all neighbours in both directions, M is ε-differentially private.</p>
     <p>With Laplace noise the loss runs up to exactly ε and stays there, however extreme the answer.</p>
+    <details class="proof">
+      <summary>Proof: checking single answers is enough</summary>
+      <p class="claim">Let p and q be the densities of M(D) and M(D′). If p(x) ≤ e<sup>ε</sup> · q(x) at every x, the inequality above holds for every set S.</p>
+      <ol>
+        <li>The probability of a set is the area under the density over that set. Integrate the assumption over S: <span class="eq">Pr[<i class="with">M(D)</i> ∈ S] = ∫<sub>S</sub> p(x) dx ≤ e<sup>ε</sup> ∫<sub>S</sub> q(x) dx = e<sup>ε</sup> · Pr[<i class="without">M(D′)</i> ∈ S]</span></li>
+        <li>Swap the roles of D and D′ for the other direction.</li>
+        <li>If the answers are discrete, use sums in place of integrals. The converse is then immediate: take S to be a single answer.</li>
+      </ol>
+      <p class="see">This is why the lower chart settles the matter. If the black line stays between the dashed lines, no set of answers can break the guarantee.</p>
+    </details>
   </div>
   <figure>
     <div class="controls"><label>ε <input type="range" id="e-eps" min="0.1" max="3" step="0.1" value="1"><output id="e-eps-o"></output></label><label>Released answer <input type="range" id="e-x" min="94" max="105" step="0.1" value="101.5"><output id="e-x-o"></output></label></div>
@@ -96,6 +136,18 @@
     <p class="formula">Δf = max |f(<i class="with">D</i>) − f(<i class="without">D′</i>)|</p>
     <p>One very high income would make the sensitivity of a sum enormous. The usual fix is clipping: treat every value above a limit C as C. A low limit needs less noise but distorts the sum more.</p>
     <p>Try the maximum too. Most people have no effect on it here, yet its sensitivity is still C, because in another dataset one person could account for all of it.</p>
+    <details class="proof">
+      <summary>Proof: a clipped sum has sensitivity C</summary>
+      <p class="claim">For incomes clipped to the range from 0 to C, the sum and the maximum both have sensitivity exactly C. A count has sensitivity 1.</p>
+      <ol>
+        <li>Removing person i lowers the clipped sum by min(xᵢ, C), which lies between 0 and C. So the sensitivity is at most C.</li>
+        <li>Someone earning C or more changes the sum by exactly C, so it is at least C too.</li>
+        <li>The maximum always lies between 0 and C, counting the maximum of an empty dataset as 0. Two such values differ by at most C.</li>
+        <li>Take a dataset with one person who earns C. Remove them and the maximum drops from C to 0, so the bound is reached.</li>
+        <li>A count is a sum in which everyone contributes 1.</li>
+      </ol>
+      <p class="see">For the sum, no bar can pass the dashed line, and Gus reaches it while the limit is $280K or less.</p>
+    </details>
   </div>
   <figure>
     <div class="controls"><fieldset><legend>Question</legend><label><input type="radio" name="s-q" value="count"> Count</label><label><input type="radio" name="s-q" value="sum" checked> Sum</label><label><input type="radio" name="s-q" value="max"> Maximum</label></fieldset>
@@ -111,6 +163,17 @@
     <p>Compute the true answer, draw one number from a Laplace distribution and add it. The scale of that distribution is the sensitivity divided by ε.</p>
     <p class="formula">M(D) = f(D) + Lap(Δf / ε)</p>
     <p>Draw a few hundred answers and watch the bars settle onto the curve. Then move a slider: the same draws stretch or shrink with the scale.</p>
+    <details class="proof">
+      <summary>Proof: Laplace noise of scale Δ/ε is ε-private</summary>
+      <p class="claim">If f has sensitivity Δ, then M(D) = f(D) + Lap(Δ/ε) is ε-differentially private.</p>
+      <ol>
+        <li>Write b = Δ/ε. The density of M(D) at x is exp(−|x − f(D)|/b) / 2b. Divide by the same expression for D′: <span class="eq"><i class="with">p(x)</i> / <i class="without">q(x)</i> = exp( (|x − f(D′)| − |x − f(D)|) / b )</span></li>
+        <li>By the triangle inequality, |x − f(D′)| − |x − f(D)| ≤ |f(D) − f(D′)| ≤ Δ.</li>
+        <li>So the ratio is at most exp(Δ/b) = e<sup>ε</sup> at every x. The proof in the epsilon section extends this from single answers to all sets.</li>
+        <li>For the 95% range, use Pr[|noise| > w] = e<sup>−w/b</sup>. Setting this to 0.05 gives w = b ln 20, about 3b.</li>
+      </ol>
+      <p class="see">The sharp peak and straight-line decay of ln(density) make the ratio constant beyond the two true answers. The privacy loss chart shows this as two flat stretches.</p>
+    </details>
   </div>
   <figure>
     <div class="controls"><label>ε <input type="range" id="l-eps" min="0.2" max="2" step="0.1" value="0.5"><output id="l-eps-o"></output></label><label>Sensitivity Δ <input type="range" id="l-d" min="1" max="5" step="1" value="1"><output id="l-d-o"></output></label><button id="l-1">Draw 1</button><button id="l-200">Draw 200</button><button id="l-0">Clear</button></div>
@@ -126,6 +189,17 @@
     <p>An observer starts with a guess, such as a 50% chance that you are in the data. After seeing the output they update it. The shaded band contains every belief they could end up with.</p>
     <p class="formula">posterior odds ≤ e<sup>ε</sup> · prior odds</p>
     <p>The bound holds whatever else the observer knows. They may have every other record in the dataset, and the band stays the same.</p>
+    <details class="proof">
+      <summary>Proof: the belief bound is Bayes' rule</summary>
+      <p class="claim">After any output of an ε-differentially private algorithm, a prior belief π that you are in the data becomes at most e<sup>ε</sup>π / (1 − π + e<sup>ε</sup>π).</p>
+      <ol>
+        <li>Fix the other records at any values. The two possibilities, you in or you out, are then neighbouring datasets. Bayes' rule in odds form says <span class="eq">posterior odds = (<i class="with">p(x)</i> / <i class="without">q(x)</i>) · prior odds</span></li>
+        <li>The ratio lies between e<sup>−ε</sup> and e<sup>ε</sup>, so the odds move by at most that factor.</li>
+        <li>An observer who is unsure about the other records averages p and q over the possibilities. If that uncertainty doesn't depend on whether you are in, averaging keeps p ≤ e<sup>ε</sup>q.</li>
+        <li>Prior odds are π/(1 − π), and odds o correspond to probability o/(1 + o). Substitute e<sup>ε</sup>π/(1 − π) for o to get the claim. Using e<sup>−ε</sup> gives the lower limit.</li>
+      </ol>
+      <p class="see">Step 4 gives the two curved edges of the band.</p>
+    </details>
   </div>
   <figure>
     <div class="controls"><label>ε <input type="range" id="b-eps" min="0" max="5" step="0.1" value="1"><output id="b-eps-o"></output></label><label>Belief before <input type="range" id="b-p" min="0.01" max="0.99" step="0.01" value="0.5"><output id="b-p-o"></output></label></div>
@@ -141,6 +215,18 @@
     <p class="formula">Pr[<i class="with">M(D)</i> ∈ S] ≤ e<sup>ε</sup> · Pr[<i class="without">M(D′)</i> ∈ S] + δ</p>
     <p>In practice δ is set far below one over the number of people, often 10<sup>−5</sup> or less. An algorithm that published one random person's full record would satisfy δ = 1/n, so anything near that size is too weak.</p>
     <p>Gaussian noise is popular all the same. Its tails are thinner than Laplace tails, and it needs less noise when one person affects many numbers at once.</p>
+    <details class="proof">
+      <summary>Proof: δ is the red area</summary>
+      <p class="claim">At a given ε, the smallest δ that works for a pair of densities p and q is the area where p exceeds e<sup>ε</sup>q. For Gaussian noise it equals Φ(Δ/2σ − εσ/Δ) − e<sup>ε</sup>Φ(−Δ/2σ − εσ/Δ), where Φ is the normal cumulative distribution.</p>
+      <ol>
+        <li>For any set S, <span class="eq">Pr[<i class="with">M(D)</i> ∈ S] − e<sup>ε</sup> Pr[<i class="without">M(D′)</i> ∈ S] = ∫<sub>S</sub> (p − e<sup>ε</sup>q) dx</span></li>
+        <li>The integral is largest when S contains exactly the points where p > e<sup>ε</sup>q. That maximum is the red area, so δ has to be at least this and needs to be no more.</li>
+        <li>For normal densities with means Δ and 0, ln(p/q) = (2xΔ − Δ²)/2σ². This exceeds ε when <span class="eq">x > Δ/2 + εσ²/Δ</span></li>
+        <li>The blue curve has area Φ(Δ/2σ − εσ/Δ) beyond that point and the orange curve has Φ(−Δ/2σ − εσ/Δ). Subtract e<sup>ε</sup> times the second from the first.</li>
+        <li>The reverse direction is the mirror image. A gap smaller than Δ gives a smaller area, so neighbours at the full distance Δ are the worst case.</li>
+      </ol>
+      <p class="see">The red area starts at the point in step 3, where the blue curve crosses the ceiling.</p>
+    </details>
   </div>
   <figure>
     <div class="controls"><label>ε <input type="range" id="d-eps" min="0.1" max="3" step="0.1" value="1"><output id="d-eps-o"></output></label><label>Noise σ <input type="range" id="d-s" min="0.5" max="5" step="0.1" value="1.2"><output id="d-s-o"></output></label></div>
@@ -157,6 +243,17 @@
     <p>Noise makes no sense when the answer is a name. The exponential mechanism gives every option a score and picks at random, with better scores exponentially more likely to win.</p>
     <p class="formula">Pr[choose r] ∝ exp( ε · score(r) / 2Δ )</p>
     <p>At a small ε the choice is close to a lottery. At a large one the favourite almost always wins. Two options with similar scores stay hard to separate, which is a fair price: either would have been a good answer.</p>
+    <details class="proof">
+      <summary>Proof: the exponential mechanism is ε-private</summary>
+      <p class="claim">Choosing option r with probability proportional to exp(ε · score(r)/2Δ) is ε-differentially private, if one person changes each score by at most Δ.</p>
+      <ol>
+        <li>The probability of r is its weight divided by the sum of all weights. Moving from D to D′ can change both.</li>
+        <li>The score of r changes by at most Δ, so its weight changes by a factor of at most exp(εΔ/2Δ) = e<sup>ε/2</sup>.</li>
+        <li>Every weight in the sum changes by at most that factor, so the sum does too.</li>
+        <li>Together: <span class="eq">Pr[M(D) = r] / Pr[M(D′) = r] ≤ e<sup>ε/2</sup> · e<sup>ε/2</sup> = e<sup>ε</sup></span></li>
+      </ol>
+      <p class="see">The 2 in the formula is there because the weight and the sum can move in opposite directions.</p>
+    </details>
   </div>
   <figure>
     <div class="controls"><label>ε <input type="range" id="x-eps" min="0" max="2" step="0.05" value="0.3"><output id="x-eps-o"></output></label></div>
@@ -172,6 +269,18 @@
     <p>Adding is the pessimistic calculation. If you accept a small δ, the total after k questions grows roughly with √k at first. This is advanced composition.</p>
     <p class="formula">ε<sub>total</sub> = ε√(2k ln(1/δ)) + kε(e<sup>ε</sup> − 1)</p>
     <p class="note">For a handful of questions, plain adding gives the smaller number. Use whichever is lower.</p>
+    <details class="proof">
+      <summary>Proof: epsilons add, and why √k is possible</summary>
+      <p class="claim">Running algorithms with ε₁, …, ε<sub>k</sub> on the same data is (ε₁ + … + ε<sub>k</sub>)-private. On separate groups it is max(εᵢ)-private. If each has the same ε, all k together also satisfy the advanced bound above, with the chosen δ.</p>
+      <ol>
+        <li>With independent noise, the density of a list of answers is the product of the separate densities: <span class="eq">p(x₁, …, x<sub>k</sub>) / q(x₁, …, x<sub>k</sub>) = ∏&nbsp;pᵢ(xᵢ)/qᵢ(xᵢ) ≤ ∏&nbsp;e<sup>εᵢ</sup> = e<sup>ε₁ + … + ε<sub>k</sub></sup></span>If later questions depend on earlier answers, the same bound holds for each factor given those answers.</li>
+        <li>With separate groups, removing one person changes only the factor for their group. The others cancel, leaving at most the largest e<sup>εᵢ</sup>.</li>
+        <li>For the advanced bound, look at the privacy losses Lᵢ = ln(pᵢ/qᵢ). Each lies between −ε and ε. Its average under p is at most ∫(p − q) ln(p/q) dx, and since |p − q| ≤ (e<sup>ε</sup> − 1) · min(p, q), that is at most ε(e<sup>ε</sup> − 1).</li>
+        <li>By the Azuma–Hoeffding inequality, a sum of k such terms exceeds its mean by s with probability at most exp(−s²/2kε²). This equals δ when s = ε√(2k ln(1/δ)).</li>
+        <li>So the total loss is at most kε(e<sup>ε</sup> − 1) + s, except with probability δ. Counting that exception in full against S gives Pr[M(D) ∈ S] ≤ exp(ε<sub>total</sub>) · Pr[M(D′) ∈ S] + δ.</li>
+      </ol>
+      <p class="see">Losses are often of opposite sign and partly cancel. Adding up assumes they never do.</p>
+    </details>
   </div>
   <figure>
     <div class="controls"><fieldset><legend>Four questions about</legend><label><input type="radio" name="k-m" value="same" checked> The same people</label><label><input type="radio" name="k-m" value="apart"> Separate groups</label></fieldset></div>
@@ -189,6 +298,16 @@
     <p>Epsilon protects one person at a time. When k people leave together, the true count shifts by k while the noise stays the same, so the two curves drift apart.</p>
     <p class="formula">group of k: ε becomes k · ε</p>
     <p>The same thing happens when one person contributes k rows. Decide early whether you are protecting rows or people.</p>
+    <details class="proof">
+      <summary>Proof: a group of k has kε</summary>
+      <p class="claim">If M is ε-differentially private and D and D′ differ by k people, then Pr[M(D) ∈ S] ≤ e<sup>kε</sup> · Pr[M(D′) ∈ S].</p>
+      <ol>
+        <li>Remove the people one at a time. This gives a chain D = D₀, D₁, …, D<sub>k</sub> = D′ in which each dataset is a neighbour of the next.</li>
+        <li>Apply the guarantee at every link: <span class="eq">Pr[M(D₀) ∈ S] ≤ e<sup>ε</sup> Pr[M(D₁) ∈ S] ≤ e<sup>2ε</sup> Pr[M(D₂) ∈ S] ≤ … ≤ e<sup>kε</sup> Pr[M(D<sub>k</sub>) ∈ S]</span></li>
+        <li>With a δ, the same chain also multiplies δ, by 1 + e<sup>ε</sup> + … + e<sup>(k−1)ε</sup>.</li>
+      </ol>
+      <p class="see">Each step of the slider adds one link to the chain and moves the orange curve one further to the left.</p>
+    </details>
   </div>
   <figure>
     <div class="controls"><label>People leaving, k <input type="range" id="g-k" min="1" max="12" step="1" value="4"><output id="g-k-o"></output></label></div>
@@ -204,6 +323,16 @@
     <p>Noisy counts look odd. They have decimals, and some fall below zero. You can round and clamp them as much as you like, because nothing computed from a private output alone can weaken the guarantee.</p>
     <p>This is the post-processing property. It breaks as soon as you look at the original data again, for example to choose which counts to correct.</p>
     <p class="note">Clamping has a side effect. It only ever moves a count up, so small counts come out too high on average.</p>
+    <details class="proof">
+      <summary>Proof: post-processing is free</summary>
+      <p class="claim">If M is (ε, δ)-differentially private and g is any function that doesn't use the data, g(M(D)) is (ε, δ)-differentially private.</p>
+      <ol>
+        <li>Suppose g is deterministic. For a set T of final results, let S be all the answers that g sends into T. Then g(M(D)) ∈ T happens exactly when M(D) ∈ S.</li>
+        <li>S is a set of answers like any other, so the guarantee for M applies: <span class="eq">Pr[g(M(D)) ∈ T] = Pr[M(D) ∈ S] ≤ e<sup>ε</sup> Pr[M(D′) ∈ S] + δ = e<sup>ε</sup> Pr[g(M(D′)) ∈ T] + δ</span></li>
+        <li>If g uses random numbers of its own, the bound holds for each fixed value of them. Averaging over those values keeps it.</li>
+      </ol>
+      <p class="see">For clamping, the result 0 comes from the set S of all answers at or below zero.</p>
+    </details>
   </div>
   <figure>
     <div class="controls"><label class="check"><input type="checkbox" id="p-round"> Round</label><label class="check"><input type="checkbox" id="p-clamp"> Clamp at zero</label><button id="p-again">New noise</button></div>
@@ -218,6 +347,16 @@
     <h2>Trusting a curator buys a lot of accuracy</h2>
     <p>In the central model a curator holds the real data and adds noise once, to the result. In the local model each person adds noise before sending anything, as in the coin flip above, so nobody has to be trusted.</p>
     <p>The price is accuracy. Local error shrinks with √n and central error with n, so the gap widens as more people join.</p>
+    <details class="proof">
+      <summary>Proof: where 1/n and 1/√n come from</summary>
+      <p class="claim">When estimating a share from n people, the noise has standard deviation √2/(εn) in the central model with Laplace noise, and e<sup>ε/2</sup> / ((e<sup>ε</sup> − 1)√n) in the local model with randomised response.</p>
+      <ol>
+        <li>Central: the count has sensitivity 1, so the noise has scale 1/ε and standard deviation √2/ε. Dividing the count by n divides the error by n.</li>
+        <li>Local: let c = e<sup>ε</sup>/(e<sup>ε</sup> + 1) be the chance that a report matches the truth. Whatever the truth, one report has variance c(1 − c) = e<sup>ε</sup>/(e<sup>ε</sup> + 1)².</li>
+        <li>Averaging n independent reports divides the variance by n. The correction then divides by t = (e<sup>ε</sup> − 1)/(e<sup>ε</sup> + 1), which gives <span class="eq">√( c(1 − c)/n ) / t = e<sup>ε/2</sup> / ((e<sup>ε</sup> − 1)√n)</span></li>
+      </ol>
+      <p class="see">On logarithmic axes a power of n is a straight line. The central line falls twice as steeply as the local one.</p>
+    </details>
   </div>
   <figure>
     <div class="flows">
@@ -239,7 +378,18 @@
     <div><dt>A safe value of epsilon</dt><dd>The definition doesn't supply one. The belief chart above is a good way to judge a number: at ε = 1, an even guess can move to 73%. At ε = 5 it can reach 99%.</dd></div>
     <div><dt>Stolen raw data</dt><dd>Differential privacy covers what is published. The original records still need access control and encryption.</dd></div>
     <div><dt>Small groups</dt><dd>Noise of ±6 barely affects a count of 10,000 and ruins a count of 5. Statistics about minorities suffer first.</dd></div>
+    <div><dt>Exact answers</dt><dd>Every private algorithm that uses the data has to be random, so its answers carry some error.</dd></div>
   </dl>
+  <details class="proof">
+    <summary>Proof: an exact answer is never private</summary>
+    <p class="claim">A deterministic algorithm is ε-differentially private only if it gives the same answer for every dataset.</p>
+    <ol>
+      <li>Suppose a deterministic M gives different answers on two datasets. Remove people from the first one by one, then add those of the second. Somewhere along this chain of neighbours the answer changes, say from a to something else.</li>
+      <li>At that link, the probability of answering a is 1 on one side and 0 on the other.</li>
+      <li>The guarantee would need 1 ≤ e<sup>ε</sup> · 0, which is false for every ε.</li>
+    </ol>
+    <p class="see">So noise can't be avoided. Any useful private algorithm has to be random.</p>
+  </details>
   <h2>Further reading</h2>
   <ul>
     <li><a href="https://www.cis.upenn.edu/~aaroth/Papers/privacybook.pdf">The Algorithmic Foundations of Differential Privacy</a>, Cynthia Dwork and Aaron Roth. The standard textbook, with proofs of nearly everything here.</li>

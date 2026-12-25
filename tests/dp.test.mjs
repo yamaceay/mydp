@@ -61,3 +61,38 @@ test("local error matches the variance of randomised response", () => {
   const t = 0.5, eps = dp.rrEpsilon(t), q = dp.rrYes(true, t), n = 1000;
   near(dp.localError(n, eps), Math.sqrt((q * (1 - q)) / n) / t, 1e-12);
 });
+
+// Claims made in the proofs on the page
+test("noise on two totals has standard deviation 2b", () => {
+  const r = dp.rng(2), n = 200000;
+  let s = 0;
+  for (let i = 0; i < n; i++) s += (dp.laplaceSample(r, 3) - dp.laplaceSample(r, 3)) ** 2;
+  near(Math.sqrt(s / n), 6, 0.06);
+});
+test("a group of k has a worst-case loss of k eps", () => {
+  const eps = 0.5, b = 1 / eps;
+  for (const k of [2, 4, 12]) {
+    let worst = 0;
+    for (let x = -40; x <= 40; x += 0.25) worst = Math.max(worst, Math.log(dp.laplacePdf(x, 0, b) / dp.laplacePdf(x, -k, b)));
+    near(worst, k * eps, 1e-9);
+  }
+});
+test("mean privacy loss is at most eps (e^eps - 1)", () => {
+  for (const eps of [0.1, 0.5, 2]) {
+    const b = 1 / eps, p = (x) => dp.laplacePdf(x, 1, b), q = (x) => dp.laplacePdf(x, 0, b);
+    assert.ok(integrate((x) => p(x) * Math.log(p(x) / q(x)), -200, 200) <= eps * (Math.exp(eps) - 1));
+  }
+});
+test("advanced composition holds for repeated randomised response", () => {
+  // Exact delta of k runs, from the binomial number of truthful reports.
+  for (const [eps, k] of [[0.1, 100], [0.3, 50], [0.5, 200]]) {
+    const c = Math.exp(eps) / (1 + Math.exp(eps)), total = dp.advancedComposition(eps, k, 1e-5);
+    let logBinom = 0, delta = 0;
+    for (let j = 0; j <= k; j++) {
+      const lp = logBinom + j * Math.log(c) + (k - j) * Math.log(1 - c), loss = (2 * j - k) * eps;
+      if (loss > total) delta += Math.exp(lp) * (1 - Math.exp(total - loss));
+      logBinom += Math.log((k - j) / (j + 1));
+    }
+    assert.ok(delta <= 1e-5, `delta ${delta}`);
+  }
+});

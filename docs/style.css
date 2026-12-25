@@ -100,3 +100,14 @@ footer{border-top:1px solid var(--grid);padding-block:28px 48px;font-size:15px;c
 @media(min-width:901px){.say{position:sticky;top:76px}}
 @media(max-width:900px){section{grid-template-columns:minmax(0,1fr)}.hero .wrap{grid-template-columns:minmax(0,1fr);row-gap:18px}}
 @media(max-width:560px){dl{grid-template-columns:minmax(0,1fr)}.pair,.flows{gap:16px}.formula{font-size:18px;padding-inline:12px}td,th{padding-right:10px}}
+.proof{border:1px solid var(--base);border-radius:6px;margin-top:20px;max-width:46em}
+.proof summary{padding:10px 14px;color:var(--ink);font-weight:600}
+.proof[open] summary{border-bottom:1px solid var(--grid)}
+.proof>:not(summary){margin:12px 16px}
+.proof ol{padding-left:20px}
+.claim{font-size:16px}.see{color:var(--ink2)}
+.eq{display:block;font-family:"STIX Two Text",Cambria,Georgia,serif;font-size:17px;line-height:1.9;padding:4px 0 6px}
+.eq .with,.eq .without{border-bottom:2px solid var(--c)}
+.eq sup,.eq sub,.proof sup,.proof sub{font-size:.7em;line-height:0}
+.wide .proof{margin-bottom:56px}
+@media(min-width:901px){.say:has(.proof[open]){position:static}}
