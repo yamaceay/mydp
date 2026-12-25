@@ -4,7 +4,7 @@ An interactive introduction to differential privacy. Every concept has a figure 
 
 Site: <https://yamaceay.github.io/mydp/>
 
-It covers differencing attacks, neighbouring datasets, randomised response, ε, sensitivity, the Laplace, Gaussian and exponential mechanisms, belief bounds, δ, composition, group privacy, post-processing, and the local and central models.
+It covers differencing attacks, neighboring datasets, randomized response, ε, sensitivity, the Laplace, Gaussian, and exponential mechanisms, belief bounds, δ, composition, group privacy, post-processing, and the local and central models.
 
 ## Run it
 
@@ -12,7 +12,7 @@ There is nothing to build or install.
 
 ```sh
 python3 -m http.server 8000 -d docs   # then open http://localhost:8000
-npm test                              # checks the maths, needs Node 20+
+npm test                              # checks the math, needs Node 20+
 ```
 
 ## Layout
@@ -20,7 +20,7 @@ npm test                              # checks the maths, needs Node 20+
 | Path | Contents |
 |---|---|
 | `docs/index.html` | The text |
-| `docs/js/dp.js` | The maths, as pure functions |
+| `docs/js/dp.js` | The math, as pure functions |
 | `docs/js/charts.js` | SVG plotting helper |
 | `docs/js/main.js` | One block per figure |
 | `tests/dp.test.mjs` | Tests for `dp.js` |

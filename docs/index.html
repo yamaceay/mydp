@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en-US">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -23,7 +23,7 @@
 </header>
 
 <nav aria-label="Sections"><div class="scroll">
-  <a href="#why">Why noise</a><a href="#neighbours">Neighbours</a><a href="#coins">Coin flips</a><a href="#epsilon">Epsilon</a><a href="#sensitivity">Sensitivity</a><a href="#laplace">Laplace</a><a href="#belief">Belief</a><a href="#delta">Delta</a><a href="#choices">Choices</a><a href="#composition">Composition</a><a href="#groups">Groups</a><a href="#post">Post-processing</a><a href="#local">Local and central</a><a href="#limits">Limits</a>
+  <a href="#why">Why noise</a><a href="#neighbors">Neighbors</a><a href="#coins">Coin flips</a><a href="#epsilon">Epsilon</a><a href="#sensitivity">Sensitivity</a><a href="#laplace">Laplace</a><a href="#belief">Belief</a><a href="#delta">Delta</a><a href="#choices">Choices</a><a href="#composition">Composition</a><a href="#groups">Groups</a><a href="#post">Post-processing</a><a href="#local">Local and central</a><a href="#limits">Limits</a>
 </div></nav>
 
 <main>
@@ -50,9 +50,9 @@
   </figure>
 </section>
 
-<section id="neighbours">
+<section id="neighbors">
   <div class="say">
-    <h2>Neighbouring datasets differ by one person</h2>
+    <h2>Neighboring datasets differ by one person</h2>
     <p>Differential privacy compares two versions of the data: <i class="m">D</i>, which includes a certain person, and <i class="m">D′</i>, which is the same except that this person is gone. Click anyone to remove them.</p>
     <p>The guarantee has to hold for every such pair, whoever is removed and whatever their data says.</p>
     <details class="proof">
@@ -60,7 +60,7 @@
       <p class="claim">If an algorithm is ε-differentially private for adding or removing a person, it is 2ε-differentially private for swapping one person for another.</p>
       <ol>
         <li>Let D₁ and D₂ differ by a swap: D₁ contains Ada where D₂ contains Ben. Let D₀ be the data with neither.</li>
-        <li>D₁ and D₀ are neighbours, and so are D₀ and D₂. Apply the guarantee to each step: <span class="eq">Pr[M(D₁) ∈ S] ≤ e<sup>ε</sup> · Pr[M(D₀) ∈ S]</span><span class="eq">Pr[M(D₀) ∈ S] ≤ e<sup>ε</sup> · Pr[M(D₂) ∈ S]</span></li>
+        <li>D₁ and D₀ are neighbors, and so are D₀ and D₂. Apply the guarantee to each step: <span class="eq">Pr[M(D₁) ∈ S] ≤ e<sup>ε</sup> · Pr[M(D₀) ∈ S]</span><span class="eq">Pr[M(D₀) ∈ S] ≤ e<sup>ε</sup> · Pr[M(D₂) ∈ S]</span></li>
         <li>Substitute the second line into the first: <span class="eq">Pr[M(D₁) ∈ S] ≤ e<sup>2ε</sup> · Pr[M(D₂) ∈ S]</span></li>
       </ol>
       <p class="see">The gap in D′ is D₀. Filling it with somebody new completes the swap.</p>
@@ -79,10 +79,10 @@
     <p>Suppose you want to know how many people have cheated on their taxes. Each person flips a biased coin in secret. Heads, they answer truthfully. Tails, they flip a fair coin and say whatever it shows.</p>
     <p>A “yes” no longer proves anything about the person who said it. You know how often the coins lie, though, so you can correct the overall rate.</p>
     <p class="formula">true rate ≈ <span class="frac"><span>reported rate − (1 − t)/2</span><span>t</span></span></p>
-    <p class="note">t is the chance that the first coin says “answer truthfully”.</p>
+    <p class="note">t is the chance that the first coin says “answer truthfully.”</p>
     <details class="proof">
       <summary>Proof: the coin flip is private and the correction is unbiased</summary>
-      <p class="claim">Randomised response satisfies ε-differential privacy with ε = ln((1 + t)/(1 − t)), where neighbours differ in one person's true answer. The corrected rate equals the true rate on average.</p>
+      <p class="claim">Randomized response satisfies ε-differential privacy with ε = ln((1 + t)/(1 − t)), where neighbors differ in one person's true answer. The corrected rate equals the true rate on average.</p>
       <ol>
         <li>Someone whose truth is yes says yes with probability t + (1 − t)/2 = (1 + t)/2. Someone whose truth is no says yes only through the second coin, with probability (1 − t)/2.</li>
         <li>The ratio for hearing “yes” is <span class="eq">((1 + t)/2) / ((1 − t)/2) = (1 + t)/(1 − t)</span>By symmetry the ratio for “no” is the same, the other way up. Its logarithm is ε.</li>
@@ -107,7 +107,21 @@
     <h2>Epsilon caps how far apart the two worlds can be</h2>
     <p>Pick any answer on the horizontal axis and compare the height of the two curves there. Their ratio says how strongly that answer points to one world over the other. The logarithm of the ratio is the privacy loss, drawn in the lower chart.</p>
     <p class="formula">Pr[<i class="with">M(D)</i> ∈ S] ≤ e<sup>ε</sup> · Pr[<i class="without">M(D′)</i> ∈ S]</p>
-    <p class="note">M is the randomised algorithm and S is any set of answers. If the inequality holds for all neighbours in both directions, M is ε-differentially private.</p>
+    <p class="note">M is the randomized algorithm and S is any set of answers. If the inequality holds for all neighbors in both directions, M is ε-differentially private.</p>
+    <p>This formula is the definition of differential privacy, so it has no proof. Each mechanism has to be proved to satisfy it, as the Laplace section does. The formula itself can be derived from a simpler demand.</p>
+    <details class="proof">
+      <summary>Derivation: where the definition comes from</summary>
+      <p class="claim">Demand that no result may change an observer's odds that you are in the data by more than a factor of e<sup>ε</sup>, up or down. That demand and the definition are equivalent.</p>
+      <ol>
+        <li>The observer knows everyone else's records, so only two datasets are possible: D with you and D′ without you. Suppose they learn that the answer lies in S. Bayes' rule gives <span class="eq">new odds / old odds = Pr[<i class="with">M(D)</i> ∈ S] / Pr[<i class="without">M(D′)</i> ∈ S]</span></li>
+        <li>Demanding that this is at most e<sup>ε</sup> for every S, and multiplying by the denominator, gives the definition: <span class="eq">Pr[<i class="with">M(D)</i> ∈ S] ≤ e<sup>ε</sup> · Pr[<i class="without">M(D′)</i> ∈ S]</span></li>
+        <li>Demanding that the odds fall by at most the same factor gives the inequality with D and D′ exchanged.</li>
+        <li>Every step can be reversed, so an algorithm that meets the definition also meets the demand.</li>
+      </ol>
+      <p><b>Why a ratio?</b> Suppose we limited the difference between the two probabilities to 1/n. Publishing the full record of one person picked at random from n would pass, because you are picked with probability only 1/n. The ratio rules this out: your record has probability 1/n with you and 0 without you.</p>
+      <p><b>Why e<sup>ε</sup>?</b> Any limit of 1 or more would do. Writing it as e<sup>ε</sup> makes the limits of separate releases add up, since e<sup>ε</sup> · e<sup>ε</sup> = e<sup>2ε</sup>.</p>
+      <p class="see">In the lower chart, the demand is that the black line stays between the dashed lines.</p>
+    </details>
     <p>With Laplace noise the loss runs up to exactly ε and stays there, however extreme the answer.</p>
     <details class="proof">
       <summary>Proof: checking single answers is enough</summary>
@@ -193,7 +207,7 @@
       <summary>Proof: the belief bound is Bayes' rule</summary>
       <p class="claim">After any output of an ε-differentially private algorithm, a prior belief π that you are in the data becomes at most e<sup>ε</sup>π / (1 − π + e<sup>ε</sup>π).</p>
       <ol>
-        <li>Fix the other records at any values. The two possibilities, you in or you out, are then neighbouring datasets. Bayes' rule in odds form says <span class="eq">posterior odds = (<i class="with">p(x)</i> / <i class="without">q(x)</i>) · prior odds</span></li>
+        <li>Fix the other records at any values. The two possibilities, you in or you out, are then neighboring datasets. Bayes' rule in odds form says <span class="eq">posterior odds = (<i class="with">p(x)</i> / <i class="without">q(x)</i>) · prior odds</span></li>
         <li>The ratio lies between e<sup>−ε</sup> and e<sup>ε</sup>, so the odds move by at most that factor.</li>
         <li>An observer who is unsure about the other records averages p and q over the possibilities. If that uncertainty doesn't depend on whether you are in, averaging keeps p ≤ e<sup>ε</sup>q.</li>
         <li>Prior odds are π/(1 − π), and odds o correspond to probability o/(1 + o). Substitute e<sup>ε</sup>π/(1 − π) for o to get the claim. Using e<sup>−ε</sup> gives the lower limit.</li>
@@ -223,7 +237,7 @@
         <li>The integral is largest when S contains exactly the points where p > e<sup>ε</sup>q. That maximum is the red area, so δ has to be at least this and needs to be no more.</li>
         <li>For normal densities with means Δ and 0, ln(p/q) = (2xΔ − Δ²)/2σ². This exceeds ε when <span class="eq">x > Δ/2 + εσ²/Δ</span></li>
         <li>The blue curve has area Φ(Δ/2σ − εσ/Δ) beyond that point and the orange curve has Φ(−Δ/2σ − εσ/Δ). Subtract e<sup>ε</sup> times the second from the first.</li>
-        <li>The reverse direction is the mirror image. A gap smaller than Δ gives a smaller area, so neighbours at the full distance Δ are the worst case.</li>
+        <li>The reverse direction is the mirror image. A gap smaller than Δ gives a smaller area, so neighbors at the full distance Δ are the worst case.</li>
       </ol>
       <p class="see">The red area starts at the point in step 3, where the blue curve crosses the ceiling.</p>
     </details>
@@ -239,10 +253,10 @@
 
 <section id="choices">
   <div class="say">
-    <h2>For choices, randomise the winner</h2>
+    <h2>For choices, randomize the winner</h2>
     <p>Noise makes no sense when the answer is a name. The exponential mechanism gives every option a score and picks at random, with better scores exponentially more likely to win.</p>
     <p class="formula">Pr[choose r] ∝ exp( ε · score(r) / 2Δ )</p>
-    <p>At a small ε the choice is close to a lottery. At a large one the favourite almost always wins. Two options with similar scores stay hard to separate, which is a fair price: either would have been a good answer.</p>
+    <p>At a small ε the choice is close to a lottery. At a large one the favorite almost always wins. Two options with similar scores stay hard to separate, which is a fair price: either would have been a good answer.</p>
     <details class="proof">
       <summary>Proof: the exponential mechanism is ε-private</summary>
       <p class="claim">Choosing option r with probability proportional to exp(ε · score(r)/2Δ) is ε-differentially private, if one person changes each score by at most Δ.</p>
@@ -302,7 +316,7 @@
       <summary>Proof: a group of k has kε</summary>
       <p class="claim">If M is ε-differentially private and D and D′ differ by k people, then Pr[M(D) ∈ S] ≤ e<sup>kε</sup> · Pr[M(D′) ∈ S].</p>
       <ol>
-        <li>Remove the people one at a time. This gives a chain D = D₀, D₁, …, D<sub>k</sub> = D′ in which each dataset is a neighbour of the next.</li>
+        <li>Remove the people one at a time. This gives a chain D = D₀, D₁, …, D<sub>k</sub> = D′ in which each dataset is a neighbor of the next.</li>
         <li>Apply the guarantee at every link: <span class="eq">Pr[M(D₀) ∈ S] ≤ e<sup>ε</sup> Pr[M(D₁) ∈ S] ≤ e<sup>2ε</sup> Pr[M(D₂) ∈ S] ≤ … ≤ e<sup>kε</sup> Pr[M(D<sub>k</sub>) ∈ S]</span></li>
         <li>With a δ, the same chain also multiplies δ, by 1 + e<sup>ε</sup> + … + e<sup>(k−1)ε</sup>.</li>
       </ol>
@@ -319,7 +333,7 @@
 
 <section id="post">
   <div class="say">
-    <h2>Tidying the output costs no privacy</h2>
+    <h2>Cleaning up the output costs no privacy</h2>
     <p>Noisy counts look odd. They have decimals, and some fall below zero. You can round and clamp them as much as you like, because nothing computed from a private output alone can weaken the guarantee.</p>
     <p>This is the post-processing property. It breaks as soon as you look at the original data again, for example to choose which counts to correct.</p>
     <p class="note">Clamping has a side effect. It only ever moves a count up, so small counts come out too high on average.</p>
@@ -349,7 +363,7 @@
     <p>The price is accuracy. Local error shrinks with √n and central error with n, so the gap widens as more people join.</p>
     <details class="proof">
       <summary>Proof: where 1/n and 1/√n come from</summary>
-      <p class="claim">When estimating a share from n people, the noise has standard deviation √2/(εn) in the central model with Laplace noise, and e<sup>ε/2</sup> / ((e<sup>ε</sup> − 1)√n) in the local model with randomised response.</p>
+      <p class="claim">When estimating a share from n people, the noise has standard deviation √2/(εn) in the central model with Laplace noise, and e<sup>ε/2</sup> / ((e<sup>ε</sup> − 1)√n) in the local model with randomized response.</p>
       <ol>
         <li>Central: the count has sensitivity 1, so the noise has scale 1/ε and standard deviation √2/ε. Dividing the count by n divides the error by n.</li>
         <li>Local: let c = e<sup>ε</sup>/(e<sup>ε</sup> + 1) be the chance that a report matches the truth. Whatever the truth, one report has variance c(1 − c) = e<sup>ε</sup>/(e<sup>ε</sup> + 1)².</li>
@@ -365,7 +379,7 @@
     </div>
     <div class="controls gap"><label>ε <input type="range" id="t-eps" min="0.1" max="4" step="0.1" value="1"><output id="t-eps-o"></output></label></div>
     <div id="t-plot" class="plot"></div>
-    <p class="legend"><span class="k with">Central (Laplace)</span><span class="k without">Local (randomised response)</span></p>
+    <p class="legend"><span class="k with">Central (Laplace)</span><span class="k without">Local (randomized response)</span></p>
     <p class="read" id="t-read" aria-live="polite"></p>
     <figcaption>Error from privacy noise when estimating the share of people who say yes. Both axes are logarithmic.</figcaption>
   </figure>
@@ -384,7 +398,7 @@
     <summary>Proof: an exact answer is never private</summary>
     <p class="claim">A deterministic algorithm is ε-differentially private only if it gives the same answer for every dataset.</p>
     <ol>
-      <li>Suppose a deterministic M gives different answers on two datasets. Remove people from the first one by one, then add those of the second. Somewhere along this chain of neighbours the answer changes, say from a to something else.</li>
+      <li>Suppose a deterministic M gives different answers on two datasets. Remove people from the first one by one, then add those of the second. Somewhere along this chain of neighbors the answer changes, say from a to something else.</li>
       <li>At that link, the probability of answering a is 1 on one side and 0 on the other.</li>
       <li>The guarantee would need 1 ≤ e<sup>ε</sup> · 0, which is false for every ε.</li>
     </ol>

@@ -8,7 +8,7 @@ const minus = (s) => String(s).replace("-", "−");
 const kilo = (v) => minus((v < 0 ? "-$" : "$") + Math.abs(Math.round(v)) + "K");
 const noAxis = { xaxis: false, yaxis: false };
 
-/** Rows of HTML bars: [name, share 0..1, printed value, colour class] */
+/** Rows of HTML bars: [name, share 0..1, printed value, color class] */
 function bars(host, rows) {
   host.className = "rows";
   host.replaceChildren(...rows.flatMap(([name, share, text, cls]) => {
@@ -65,7 +65,7 @@ function bars(host, rows) {
   $("w-again").onclick = () => { redraw(); run(); };
 }
 
-{ // Neighbouring datasets
+{ // Neighboring datasets
   const N = 24;
   let gone = 9;
   const icon = "<svg viewBox='0 0 24 26' aria-hidden='true'><circle cx='12' cy='7' r='5.5' fill='currentColor'/><path d='M1.5 26a10.5 11.5 0 0 1 21 0z' fill='currentColor'/></svg>";
@@ -87,7 +87,7 @@ function bars(host, rows) {
   draw();
 }
 
-{ // Randomised response
+{ // Randomized response
   const N = 400, COLS = 20, random = dp.rng(11);
   const truth = Array.from({ length: N }, (_, i) => i < N * 0.3);
   for (let i = N - 1; i > 0; i--) { const j = Math.floor(random() * (i + 1)); [truth[i], truth[j]] = [truth[j], truth[i]]; }
@@ -232,7 +232,7 @@ function bars(host, rows) {
 }
 
 { // Exponential mechanism
-  const opts = [["Noodle bar", 16], ["Taqueria", 14], ["Bakery", 9], ["Canteen", 5], ["Burger van", 1]];
+  const opts = [["Noodle bar", 16], ["Taqueria", 14], ["Bakery", 9], ["Cafeteria", 5], ["Burger truck", 1]];
   mount("x-plot", ["#x-eps"], (host) => {
     const eps = val("x-eps", (v) => v.toFixed(2)), pr = dp.exponentialProbs(opts.map((o) => o[1]), eps);
     const cell = (t, cls = "") => { const s = document.createElement("span"); s.textContent = t; s.className = cls; return s; };
@@ -268,7 +268,7 @@ function bars(host, rows) {
     f.line(ks.map((k) => [k, a(k)]), C.with); f.line(ks.map((k) => [k, b(k)]), C.noisy);
     f.cross((k) => ({ title: k + " questions", rows: [[C.with, a(k).toFixed(2), "adding up", a(k)], [C.noisy, b(k).toFixed(2), "advanced", b(k)]] }), Math.round);
     const win = ks.find((k) => b(k) < a(k));
-    $("k-read").textContent = win ? `At ε = ${eps.toFixed(2)} each, advanced composition gives the lower total from question ${win} onwards.` : `At ε = ${eps.toFixed(2)} each, adding up gives the lower total for all 200 questions shown.`;
+    $("k-read").textContent = win ? `At ε = ${eps.toFixed(2)} each, advanced composition gives the lower total from question ${win} onward.` : `At ε = ${eps.toFixed(2)} each, adding up gives the lower total for all 200 questions shown.`;
     table(host, ["Questions", "Adding up", "Advanced"], [1, 10, 25, 50, 100, 150, 200].map((k) => [k, a(k).toFixed(2), b(k).toFixed(2)]));
   });
 }
@@ -305,7 +305,7 @@ function bars(host, rows) {
       f.text(x, f.h - 26, ages[i], "middle", "tick");
     });
     const steps = ["p-round", "p-clamp"].filter((id) => $(id).checked).length;
-    $("p-read").textContent = `Privacy spent: ε = ${EPS} before tidying${steps ? `, ε = ${EPS} after` : ""}.`;
+    $("p-read").textContent = `Privacy spent: ε = ${EPS} before cleanup${steps ? `, ε = ${EPS} after` : ""}.`;
     table(host, ["Age", "True", "Released"], ages.map((a, i) => [a, truth[i], fmt(out[i])]));
   });
   $("p-again").onclick = () => { redraw(); run(); };

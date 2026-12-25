@@ -38,7 +38,7 @@ test("Gaussian delta equals the area above the e^eps ceiling", () => {
     near(dp.gaussianDelta(eps, s),
       integrate((x) => Math.max(0, dp.normalPdf(x, 1, s) - Math.exp(eps) * dp.normalPdf(x, 0, s)), -20, 20), 1e-6);
 });
-test("randomised response", () => {
+test("randomized response", () => {
   near(dp.rrEpsilon(0.5), Math.log(3));
   near(Math.log(dp.rrYes(true, 0.7) / dp.rrYes(false, 0.7)), dp.rrEpsilon(0.7));
   near(dp.rrEstimate(0.3 * dp.rrYes(true, 0.5) + 0.7 * dp.rrYes(false, 0.5), 0.5), 0.3);
@@ -56,7 +56,7 @@ test("belief bounds", () => {
   const [lo, hi] = dp.beliefBounds(0.5, Math.log(3));
   near(lo, 0.25); near(hi, 0.75);
 });
-test("local error matches the variance of randomised response", () => {
+test("local error matches the variance of randomized response", () => {
   // At a true share of 0 every report is Bernoulli(1-q); the estimator divides by t.
   const t = 0.5, eps = dp.rrEpsilon(t), q = dp.rrYes(true, t), n = 1000;
   near(dp.localError(n, eps), Math.sqrt((q * (1 - q)) / n) / t, 1e-12);
@@ -83,7 +83,7 @@ test("mean privacy loss is at most eps (e^eps - 1)", () => {
     assert.ok(integrate((x) => p(x) * Math.log(p(x) / q(x)), -200, 200) <= eps * (Math.exp(eps) - 1));
   }
 });
-test("advanced composition holds for repeated randomised response", () => {
+test("advanced composition holds for repeated randomized response", () => {
   // Exact delta of k runs, from the binomial number of truthful reports.
   for (const [eps, k] of [[0.1, 100], [0.3, 50], [0.5, 200]]) {
     const c = Math.exp(eps) / (1 + Math.exp(eps)), total = dp.advancedComposition(eps, k, 1e-5);

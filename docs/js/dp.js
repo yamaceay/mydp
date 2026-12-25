@@ -1,4 +1,4 @@
-// The maths behind every figure. Pure functions, no DOM.
+// The math behind every figure. Pure functions, no DOM.
 // Teaching code: do not use it to protect real data. Production libraries also
 // defend against floating-point attacks and use a cryptographic random source.
 
@@ -47,7 +47,7 @@ export function gaussianDelta(eps, sigma, sensitivity = 1) {
   return Math.max(0, normalCdf(a - c) - Math.exp(eps) * normalCdf(-a - c));
 }
 
-// Randomised response: with probability t tell the truth, otherwise flip a fair coin
+// Randomized response: with probability t tell the truth, otherwise flip a fair coin
 export const rrYes = (truth, t) => (truth ? t : 0) + (1 - t) / 2;
 export const rrEpsilon = (t) => Math.log((1 + t) / (1 - t));
 export const rrEstimate = (reportedRate, t) => (reportedRate - (1 - t) / 2) / t;
